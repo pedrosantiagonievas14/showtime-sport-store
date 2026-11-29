@@ -83,7 +83,7 @@ def next_url(value):
     return url
 
 
-def listing(fetch=get):
+def scan_wall(fetch):
     # The HTML wall and its JSON continuation can be served by different CDN
     # caches. Follow the continuation's own previous link to get page one
     # from the same result set as its following pages.
@@ -130,9 +130,23 @@ def listing(fetch=get):
         except (KeyError, OSError, TypeError, ValueError) as exc:
             problems.append(str(exc))
             break
-    if len(totals) != 1 or count not in totals or len(visited) != info.get('totalPages'):
+    if count not in totals or len(visited) != info.get('totalPages'):
         problems.append(f'Paginación parcial: {count} grupos, totales declarados {sorted(totals)}.')
-    return rows, len(visited), problems
+    drift = len(totals) > 1
+    return rows, len(visited), problems, drift
+
+
+def listing(fetch=get):
+    rows, pages, problems, drift = scan_wall(fetch)
+    if drift and not problems:
+        # Regional CDN caches can advertise two totals for the same complete
+        # cursor chain. Accept it only after seeing the same SKU set in a
+        # second independent traversal which also reaches the terminal page.
+        checked, checked_pages, repeated_problems, _ = scan_wall(fetch)
+        if repeated_problems or checked_pages != pages or checked.keys() != rows.keys():
+            problems.extend(repeated_problems or ['Los resultados cambiaron entre las dos revisiones de Nike.'])
+        rows.update(checked)
+    return rows, pages, problems
 
 
 def detail_group(url, fetch=get):
