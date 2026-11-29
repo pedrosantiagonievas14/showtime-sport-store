@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es-AR"><head><base target="_top"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pedidos USA · Showtime</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#f7f7f7;color:#181818;font:16px/1.5 system-ui,sans-serif}header{background:#161616;color:white;border-bottom:4px solid #ff6900;padding:1rem max(1rem,calc((100% - 880px)/2))}h1{font-size:1.55rem;margin:0}main{max-width:910px;margin:auto;padding:1rem}h2{font-size:1.2rem;margin:0 0 .8rem}p{margin:.5rem 0 1rem}section,details.panel,form.panel{background:white;border:1px solid #ddd;border-radius:8px;padding:1rem;margin:1rem 0}summary{cursor:pointer;font-weight:700}.row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.8rem}.row>*{min-width:0}label{display:flex;flex-direction:column;gap:.25rem;margin:.6rem 0}input,select,button,textarea{font:inherit;border:1px solid #999;border-radius:5px;padding:.55rem;color:inherit;background:#fff}button{cursor:pointer;font-weight:650}button:disabled{opacity:.5;cursor:wait}button.primary{background:#171717;border-color:#171717;color:white}input[type=checkbox]{width:1.15rem;height:1.15rem}.check{display:flex;flex-direction:row;gap:.6rem;align-items:center}form .row>label{flex:1 1 14rem}.line{border:1px solid #ddd;padding:.6rem .8rem;margin:.7rem 0;border-radius:5px}.muted{color:#555;font-size:.91rem}#status{position:sticky;top:0;background:#fff4e9;border-left:4px solid #e65900;padding:.65rem .8rem;z-index:1}#status:empty{display:none}ol{padding-left:1.35rem}li{margin:.4rem 0}textarea{width:100%}a{color:#863100}.result{padding:.6rem .8rem;border-left:3px solid #ff6900;white-space:pre-line}
+</style></head><body><header><h1>SHOWTIME · Pedidos USA</h1></header><main>
+<p role="status" aria-live="polite" id="status"></p>
+<form class="panel" id="loginForm"><label>Contraseña del panel<input id="password" type="password" autocomplete="current-password" required></label><button class="primary">Ingresar</button></form>
+<div id="work" hidden><div class="row"><button id="refresh">Recargar panel</button><button id="logout">Cerrar sesión</button></div>
+<form class="panel" id="settingsForm"><h2>Configuración de pedidos USA</h2><div class="row">
+<label>Dólar pedidos USA<input id="dollar" type="number" min=".01" step=".01" required></label>
+<label>Plazo estimado de entrega <span class="muted">Días corridos desde la confirmación</span><input id="days" type="number" min="1" max="3650" step="1" required></label></div>
+<button class="primary">Guardar configuración</button><details><summary>Historial de cambios</summary><ol id="history"></ol></details></form>
+<section><h2>Catálogo Nike Estados Unidos</h2><p id="syncStatus"></p><button id="sync">Actualizar Nike ahora</button> <a href="https://github.com/pedrosantiagonievas14/showtime-sport-store/actions/workflows/nike-usa.yml" target="_blank" rel="noopener">Ver ejecuciones en GitHub</a><p id="dispatchHelp" class="muted"></p></section>
+<details class="panel"><summary>Verificar o cargar una variante manualmente</summary>
+<form id="manualForm"><div class="row"><label>Código de modelo y color<input name="sku" pattern="[a-zA-Z0-9]{6}-[a-zA-Z0-9]{3}" required></label><label>Modelo<input name="name" required></label><label>Línea o jugador<input name="line"></label><label>Color publicado<input name="color" required></label><label>Categoría<select name="category" required><option value="adult">Adultos</option><option value="kids">Niños</option><option value="unknown">Sin especificar</option></select></label><label>Descripción de talles de Nike<input name="subtitle" placeholder="Por ejemplo, Big Kids' Basketball Shoes"></label></div>
+<label>Enlace de Nike USA al color exacto<input name="url" type="url" required></label><label>Fotos oficiales · una URL por línea<textarea name="images" rows="2"></textarea></label>
+<div class="row"><label>Precio original USD<input name="originalUsd" type="number" min=".01" step=".01"></label><label>Precio publicado USD, con la rebaja de Nike ya aplicada<input name="currentUsd" type="number" min=".01" step=".01"></label></div>
+<details><summary>Cupón extra verificado para este código y color</summary><div class="row"><label>Código del cupón<input name="code"></label><label>Descuento adicional (%)<input name="percent" type="number" min=".01" max="99.99" step=".01"></label><label>Vigente desde (si figura)<input name="startsAt" type="datetime-local"></label><label>Vence (si figura)<input name="endsAt" type="datetime-local"></label></div><p class="muted" id="promoZone"></p></details>
+<div class="row"><label>Disponibilidad<select name="availability"><option value="unknown">A consultar</option><option value="available">Disponible</option><option value="sold_out">Agotado verificado</option><option value="coming_soon">Próximamente</option></select></label><label>Talles disponibles, tal como figuran en Nike<textarea name="sizes" rows="2" placeholder="Un talle por línea"></textarea></label></div>
+<label class="check"><input type="checkbox" required>Verifiqué estos datos y la elegibilidad de cualquier cupón en la ficha de este color.</label><button class="primary">Guardar variante verificada</button></form>
+</details>
+<details class="panel"><summary>Importar productos verificados en lote</summary><p>Elegí un JSON del catálogo USA con una lista de productos o una propiedad <code>products</code>. Cada variante debe conservar su SKU, precio en USD y fecha de verificación originales.</p>
+<p><a href="https://showtimesportstore.com.ar/data/nike-usa.json" target="_blank" rel="noopener">Ver formato del catálogo publicado</a></p>
+<form id="importForm"><label>Archivo JSON<input type="file" accept=".json,application/json" id="importFile" required></label><label class="check"><input type="checkbox" required>Revisé que cada precio, foto, talle y cupón corresponde al SKU indicado.</label><button>Importar archivo</button></form><p class="muted" id="manualStatus"></p></details>
+<details class="panel"><summary>Confirmar un encargo acordado por WhatsApp</summary><p>Usá la referencia que compartiste con el cliente para guardar el importe y la llegada estimada del pedido.</p><form id="orderForm"><label>Referencia única del encargo<input id="reference" pattern="[A-Za-z0-9][A-Za-z0-9._-]{1,79}" required></label><div id="lines"></div><button type="button" id="addLine">Agregar otro par</button>
+<p class="muted">Si el precio o el stock quedaron pendientes, verificá el producto en Nike y cargá la variante antes de confirmar.</p>
+<button>Revisar importe y fecha</button></form><div id="preview" class="result" hidden></div><button class="primary" id="confirmOrder" hidden>Confirmar y guardar el encargo</button></details>
+<details class="panel"><summary>Encargos confirmados</summary><ol id="orders"></ol></details></div></main>
+<script>
+const $ = id => document.getElementById(id);
+const money = n => n.toLocaleString('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0});
+const calendar = value => new Date(value).toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires'});
+const day = value => String(value||'').split('-').reverse().join('/');
+let token='', state=null, pending=null, working=false;
+function rpc(method,...args) { return new Promise((ok,fail)=>google.script.run.withSuccessHandler(ok).withFailureHandler(fail)[method](...args)); }
+function status(msg) { $('status').textContent=msg; }
+async function run(job) {
+  if (working) return;
+  working=true; document.querySelectorAll('button').forEach(b=>b.disabled=true); status('Procesando…');
+  try { await job(); } catch(e) { status(e.message||String(e)); }
+  finally { working=false; document.querySelectorAll('button').forEach(b=>b.disabled=false); }
+}
+function list(id,values,empty) {
+  $(id).replaceChildren(...(values.length?values:[empty]).map(text=>{const li=document.createElement('li');li.textContent=text;return li;}));
+}
+function summarize(o) {
+  return o.reference+' · '+money(o.total)+' · llegada estimada '+day(o.estimatedArrival)+'\n'+o.items.map(i=>i.qty+' × '+i.name+' · '+i.sku+' · '+i.size+' · '+money(i.unitArs)+' por par').join('\n');
+}
+function invalidate() { pending=null; $('confirmOrder').hidden=true; $('preview').hidden=true; }
+async function refresh() {
+  state=await rpc('usaAdminState',token); const auto=state.automatic;
+  $('dollar').value=state.settings.dollar; $('days').value=state.settings.days;
+  list('history',state.history.map(x=>calendar(x.at)+' · ARS '+x.dollar.toLocaleString('es-AR')+' por USD · '+x.days+' días'),'Configuración inicial.');
+  $('syncStatus').textContent=auto.error || ((auto.count||0)+' variantes guardadas. Última actualización completa: '+(auto.lastSuccessAt?calendar(auto.lastSuccessAt):'pendiente')+'.'+(auto.lastAttemptAt?' Último intento: '+calendar(auto.lastAttemptAt)+'.':'')+(auto.complete===false?' La última revisión quedó incompleta.':''));
+  $('dispatchHelp').textContent='La revisión consulta Nike USA desde el servidor y puede tardar varios minutos.';
+  $('manualStatus').textContent=state.manualCount+' variantes de carga manual.'+(state.lastManualImportAt?' Última importación: '+calendar(state.lastManualImportAt)+'.':'');
+  list('orders',state.orders.map(o=>calendar(o.confirmedAt)+' · '+summarize(o)),'Todavía no hay encargos USA confirmados.');
+  invalidate();
+}
+$('promoZone').textContent='Ingresá las fechas en tu zona horaria ('+Intl.DateTimeFormat().resolvedOptions().timeZone+').';
+$('loginForm').onsubmit=e=>{e.preventDefault();run(async()=>{
+  token=await rpc('login',$('password').value); $('password').value=''; $('loginForm').hidden=true; $('work').hidden=false;
+  await refresh(); status('Panel actualizado.');
+});};
+$('refresh').onclick=()=>run(async()=>{await refresh();status('Panel actualizado.');});
+$('logout').onclick=()=>run(async()=>{await rpc('logout',token);token='';state=null;invalidate();$('orders').replaceChildren();$('loginForm').hidden=false;$('work').hidden=true;status('Sesión cerrada.');});
+$('settingsForm').onsubmit=e=>{e.preventDefault();run(async()=>{
+  await rpc('usaAdminSettings',token,{version:state.settings.version,dollar:$('dollar').valueAsNumber,days:$('days').valueAsNumber});
+  await refresh();status('Configuración guardada para todos los pedidos USA.');
+});};
+$('sync').onclick=()=>run(async()=>{const result=await rpc('usaAdminSync',token);await refresh();status(result.count+' variantes revisadas.'+(result.complete?'':' Algunas fichas quedaron pendientes.'));});
+const lines=value=>String(value).split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+$('manualForm').onsubmit=e=>{e.preventDefault();const form=e.currentTarget;run(async()=>{
+  const r=Object.fromEntries(new FormData(form)),now=new Date().toISOString();
+  const promo=Boolean(r.code||r.percent||r.startsAt||r.endsAt);
+  const record={sku:r.sku,name:r.name,line:r.line,category:r.category,subtitle:r.subtitle,color:r.color,url:r.url.trim().split(/[?#]/)[0],
+    images:lines(r.images),sizes:lines(r.sizes),availability:r.availability,currentUsd:r.currentUsd||null,originalUsd:r.originalUsd||null,
+    verifiedAt:now,stockVerifiedAt:(r.availability!=='unknown'||lines(r.sizes).length)?now:null,
+    promotion:promo?{code:r.code,percent:Number(r.percent),startsAt:r.startsAt?new Date(r.startsAt).toISOString():null,endsAt:r.endsAt?new Date(r.endsAt).toISOString():null}:null};
+  await rpc('usaAdminImport',token,[record]);form.reset();await refresh();status('Variante guardada.');
+});};
+$('importForm').onsubmit=e=>{e.preventDefault();const form=e.currentTarget;run(async()=>{
+  const data=JSON.parse(await $('importFile').files[0].text()), rows=Array.isArray(data)?data:data.products;
+  const result=await rpc('usaAdminImport',token,rows);form.reset();await refresh();
+  status(result.saved+' variantes actualizadas. '+result.unchanged+' sin cambios.');
+});};
+function addLine(){
+  const row=document.createElement('div');row.className='row line';row.innerHTML='<label>SKU modelo-color<input data-sku required></label><label>Talle acordado (etiqueta Nike)<input data-size required></label><label>Cantidad<input type="number" min="1" step="1" value="1" data-qty required></label><button type="button">Quitar</button>';
+  row.querySelector('button').onclick=()=>{row.remove();invalidate();if(!$('lines').children.length)addLine();};
+  $('lines').append(row);invalidate();
+}
+addLine();$('addLine').onclick=addLine;$('orderForm').addEventListener('input',invalidate);
+$('orderForm').onsubmit=e=>{e.preventDefault();run(async()=>{
+  const data={reference:$('reference').value,items:[...$('lines').children].map(r=>({sku:r.querySelector('[data-sku]').value,size:r.querySelector('[data-size]').value,qty:r.querySelector('[data-qty]').valueAsNumber}))};
+  const result=await rpc('usaAdminPreviewOrder',token,data);$('preview').textContent=summarize(result.order);$('preview').hidden=false;
+  pending=result.confirmed?null:{...data,signature:result.signature};$('confirmOrder').hidden=!pending;
+  status(result.confirmed?'Este encargo ya estaba confirmado.':'Revisá los importes, los talles y la llegada estimada acordados.');
+});};
+$('confirmOrder').onclick=()=>run(async()=>{if(!pending)return;const o=await rpc('usaAdminConfirmOrder',token,pending);await refresh();$('orderForm').reset();$('lines').replaceChildren();addLine();status('Encargo confirmado. '+summarize(o));});
+</script></body></html>

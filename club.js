@@ -39,7 +39,7 @@
  function checkoutForm(){
   const items=cartItems();if(!items.length){checkout=false;return account();}
   const original=typeof cart!=='undefined'?cart:[];
-  const quoted=original.some(i=>{const p=cartProduct(i);return i.type==='confeccion'||p?.section==='pedido';});
+  const quoted=original.some(i=>{const p=cartProduct(i);return i.type==='confeccion'||usaCartLine(i,p);});
   if(quoted){frame('Tu pedido requiere cotización','<p>Los equipos a medida y los pedidos USA se cotizan por WhatsApp. Confirmamos diseño, disponibilidad, precio y seña antes de pagar.</p><button id="clubQuote" class="club-primary">Consultar este pedido por WhatsApp</button>');$('clubQuote').onclick=()=>{close();sendCartToWhatsApp();};return;}
   frame('Elegí dónde retirás',`<p>Hola, ${escape(customer.name)}. Primero revisamos los talles y separamos tu pedido. Consultá tu cuenta para saber cuándo podés transferir.</p><div class="club-summary">${original.map(i=>`<p><strong>${escape(i.nombre)}</strong><br>Talle ${escape(i.size)} · ${i.qty} unidad${i.qty===1?'':'es'}</p>`).join('')}</div><form id="clubCheckout"><label>Sucursal de retiro<select name="branch" required><option value="">Elegí una sucursal</option>${config.branches.map(b=>`<option value="${escape(b.id)}">${escape(b.name)}</option>`).join('')}</select></label><p class="club-fine">El pedido queda pendiente hasta que el local confirme el stock y el importe. No transfieras antes de recibir esa confirmación.</p><button class="club-primary">Solicitar reserva</button></form>`);
   if(!requestId)newRequest();

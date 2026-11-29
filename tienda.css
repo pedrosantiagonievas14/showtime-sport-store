@@ -72,3 +72,10 @@
 .shoe-size-table :is(th,td){text-align:left;padding:.35rem;border-bottom:1px solid #d5cec5}
 .shoe-card .card-img-wrap:has(img:not([hidden])) .shoe-empty,.shoe-zoom:has(img:not([hidden])) .shoe-empty,.shoe-hero-photo:has(img:not([hidden])) .shoe-empty{visibility:hidden}
 #modalBg .shoe-thumbs img{padding:0;mix-blend-mode:normal}
+.usa-delivery{margin:.65rem 0;padding:.45rem 0 .45rem .65rem;border-left:3px solid #e96800;text-align:left;line-height:1.35}
+.usa-delivery strong,.usa-delivery small{display:block}
+.usa-delivery strong{color:#221a16;font-size:.9rem;font-weight:750}
+.usa-delivery small{margin-top:.2rem;color:#514840;font-size:.8rem}
+.usa-sync{margin:.55rem 0;color:#514840;font-size:.9rem;line-height:1.4}
+#catRowZapas .cat-btn{min-height:44px}
+@media(max-width:450px){#gridZapas .card-cat-badge{font-size:.71rem}.usa-delivery{padding-left:.45rem}.usa-delivery strong{font-size:.85rem}}

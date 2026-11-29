@@ -748,15 +748,16 @@ footer{background:var(--ink);color:var(--cream);margin-top:2rem;}
 <div class="view" id="view-zapas">
 <section class="view-hero"><div class="view-hero-content"><h1>Zapatillas de básquet</h1><p>Stock en Bahía Blanca y modelos a pedido desde Estados Unidos.</p></div></section>
 <section class="toolbar"><div class="toolbar-inner">
-<div class="search-wrap"><input type="search" class="search-input" id="searchZapas" aria-label="Buscar zapatillas" placeholder="Buscá por modelo, línea o color" autocomplete="off"><button class="search-clear" id="clearZapas" type="button" onclick="clearSearch('zapas')" aria-label="Borrar búsqueda">✕</button></div>
+<div class="search-wrap"><input type="search" class="search-input" id="searchZapas" aria-label="Buscar zapatillas" placeholder="Buscá por modelo, jugador, color o código" autocomplete="off"><button class="search-clear" id="clearZapas" type="button" onclick="clearSearch('zapas')" aria-label="Borrar búsqueda">✕</button></div>
 <div class="cat-scroll"><div class="cat-row" id="catRowZapas" aria-label="Disponibilidad"></div></div>
 <details class="shoe-filters"><summary>Filtros y orden</summary><div class="shoe-filter-grid">
-<label>Marca<select id="shoeBrand"></select></label><label>Línea<select id="shoeLine"></select></label><label>Talle US<select id="shoeSize"></select></label>
+<label>Marca<select id="shoeBrand"></select></label><label>Línea<select id="shoeLine"></select></label><label>Jugador/a<select id="shoePlayer"></select></label><label>Talle<select id="shoeSize"></select></label>
+<label>Disponibilidad<select id="shoeState"><option value="">Todas</option><option value="available">Disponible</option><option value="sold_out">Agotado</option><option value="coming_soon">Próximamente</option><option value="unknown">A confirmar</option></select></label>
 <label>Orden<select id="shoeSort"><option value="">Relevancia</option><option value="asc">Menor precio</option><option value="desc">Mayor precio</option></select></label>
 <label>Precio desde ($)<input type="number" min="0" id="shoeMin" inputmode="numeric"></label><label>Precio hasta ($)<input type="number" min="0" id="shoeMax" inputmode="numeric"></label><button class="shoe-action" id="shoeReset" type="button">Limpiar filtros</button>
-</div></details><div id="resultsZapas" class="results-count" role="status"></div></div></section>
+</div></details><p id="nikeStatus" class="usa-sync" hidden></p><div id="resultsZapas" class="results-count" role="status"></div></div></section>
 <section class="products-section" aria-label="Resultados"><div class="products-grid" id="gridZapas"></div><div class="shoe-actions"><button type="button" id="shoeMore" class="shoe-action" hidden>Ver más zapatillas</button></div></section>
-<section class="shoe-usa"><h2>¿Buscás otro modelo?</h2><p>Elegilo en Nike US o Foot Locker US y mandanos el link. Confirmamos precio y talle por WhatsApp. Señás el 50% y pagás el saldo al llegar. Demora aproximada de 30 días.</p><div class="shoe-actions">
+<section class="shoe-usa"><h2>¿Buscás otro modelo?</h2><p>Elegilo en Nike US o Foot Locker US y mandanos el link. Confirmamos precio y talle por WhatsApp. Señás el 50% y pagás el saldo al llegar.</p><div class="shoe-actions">
 <a class="shoe-action" href="https://www.nike.com/w/basketball-shoes-3glsmzy7ok" target="_blank" rel="noopener">Ver Nike US</a><a class="shoe-action" href="https://www.footlocker.com/category/sport/basketball/shoes/nike.html" target="_blank" rel="noopener">Ver Foot Locker US</a><a class="shoe-action shoe-primary" href="https://wa.me/5492915773382?text=Hola%2C%20quiero%20encargar%20un%20modelo%20desde%20USA.%20Les%20paso%20el%20link.">Mandá el link</a>
 </div></section></div>
 
@@ -922,7 +923,7 @@ footer{background:var(--ink);color:var(--cream);margin-top:2rem;}
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
     <button class="modal-close" type="button" onclick="closeModal()" aria-label="Cerrar ficha">✕</button>
     <div class="shoe-product"><div><div class="modal-product-icon" id="mIcon"></div></div>
-    <div><h3 id="mTitle"></h3><p id="mMeta"></p><div id="mPrice"></div><p class="product-description" id="mDescription" hidden></p>
+    <div><h3 id="mTitle"></h3><p id="mMeta"></p><div id="mPrice"></div><div id="mDelivery"></div><p class="product-description" id="mDescription" hidden></p>
     <div id="mTallesWrap"><h4>Talles</h4><div class="modal-talles" id="mTalles"></div></div>
     <label for="cartSize" style="display:block;margin-top:.8rem;font-weight:700">Talle para el pedido</label><select id="cartSize" class="cart-size-select"></select>
     <button id="shoeWhatsApp" type="button" class="shoe-action shoe-primary" hidden>Pedir por WhatsApp</button>
@@ -956,13 +957,14 @@ footer{background:var(--ink);color:var(--cream);margin-top:2rem;}
 
 <div class="photo-admin-backdrop" id="photoAdmin" role="dialog" aria-modal="true" aria-labelledby="photoAdminTitle" aria-hidden="true">
   <div class="photo-admin-bar"><h2 id="photoAdminTitle">Showtime · Administración</h2><button class="photo-admin-close" id="photoAdminClose" type="button" onclick="closePhotoAdmin()">← Volver a la tienda</button></div>
-  <div class="photo-admin-help"><span>Ingresá con la contraseña del equipo para editar productos y fotos.</span><a id="photoAdminOpen" href="https://script.google.com/macros/s/AKfycbzmkMA7Y-tFsxzy-nynCwdOUs7h7KWZEUqxzvuQlizCoIgfuzw9IByHgYnfBnSxLG0W/exec" target="_blank" rel="noopener noreferrer">Abrir panel de administración ↗</a></div>
+  <div class="photo-admin-help"><span>Ingresá con la contraseña del equipo para administrar la tienda.</span><a id="photoAdminOpen" href="https://script.google.com/macros/s/AKfycbzmkMA7Y-tFsxzy-nynCwdOUs7h7KWZEUqxzvuQlizCoIgfuzw9IByHgYnfBnSxLG0W/exec" target="_blank" rel="noopener noreferrer">Inventario y fotos ↗</a><a id="usaAdminOpen" target="_blank" rel="noopener noreferrer">Pedidos USA · dólar y plazo ↗</a><a id="usaManualLink" href="https://github.com/pedrosantiagonievas14/showtime-sport-store/edit/main/data/usa-manual.json" target="_blank" rel="noopener noreferrer" hidden>Importación manual USA ↗</a><a id="usaSyncLink" href="https://github.com/pedrosantiagonievas14/showtime-sport-store/actions/workflows/nike-usa.yml" target="_blank" rel="noopener noreferrer" hidden>Actualizar Nike ahora ↗</a></div>
   <iframe class="photo-admin-frame" id="photoAdminFrame" title="Panel de administración Showtime" referrerpolicy="strict-origin-when-cross-origin"></iframe>
 </div>
 
 <dialog id="shoeZoom" aria-label="Foto ampliada"><form method="dialog"><button class="shoe-action" type="submit" autofocus>Cerrar zoom</button></form><img alt=""></dialog>
 <script type="application/ld+json" id="shoeSchema"></script>
 <div class="toast" id="toast" role="status"></div>
+<script src="usa-core.js"></script>
 <script src="tienda.js"></script>
 
 <script>
@@ -986,7 +988,7 @@ function priceNumber(value){
 function fmtPrecio(n){ const amount=priceNumber(n); return amount?'$'+amount.toLocaleString('es-AR'):''; }
 function toBool(v){ return v===true || String(v).toUpperCase()==='TRUE'; }
 function productPrices(p){
-  if(p.cotizado){const value=shop.fresh(p)?priceNumber(p.precioARS):0;return {normal:value,promo:0,actual:value,active:false,discounted:false};}
+  if(p.section==='pedido'){const value=usaCatalog.quote(p)||0;return {normal:value,promo:0,actual:value,active:false,discounted:false};}
   const normal=priceNumber(p.precioOriginal)||priceNumber(p.precioActual)||priceNumber(p.precio);
   const promo=priceNumber(p.precioOferta);
   const active=toBool(p.oferta);
@@ -995,7 +997,7 @@ function productPrices(p){
 }
 function productPriceHtml(p){
   const price=productPrices(p);
-  if(!price.actual) return '<div class="product-price">Precio a consultar</div>';
+  if(!price.actual) return '<div class="product-price">'+(p.section==='pedido'?'Consultar precio':'Precio a consultar')+'</div>';
   return '<div class="product-price">'+(price.discounted?'<del>'+fmtPrecio(price.normal)+'</del>':'')+'<strong>'+fmtPrecio(price.actual)+'</strong>'+(price.discounted?'<div class="promo-saving">Ahorrás '+fmtPrecio(price.normal-price.promo)+'</div>':(price.active?'<div class="promo-saving">En promo</div>':''))+'</div>';
 }
 function normalizeLocalCategory(value){
@@ -1110,12 +1112,13 @@ async function loadFromSheets(){
     try{
       const d=await fetchCatalog(CATALOG_URL);
       productosLocal=d.LOCAL.map(mapLocalRow);
-      zapas=d.ZAPATILLAS.map(mapZapaRow);
+      storeShoes=d.ZAPATILLAS.map(mapZapaRow);
+      zapas=usaCatalog.combine(storeShoes);
       if(Array.isArray(d.CONFECCION)) productosConfeccion=d.CONFECCION.map(mapConfeccionRow);
       if(Array.isArray(d.GALERIA)) galeria=d.GALERIA.map(mapGalRow);
       if(Array.isArray(d.BANNER))siteBanners=d.BANNER.map(mapBannerRow).filter(b=>b.visible&&b.url);
-      saveData('local',productosLocal);saveData('zapas',zapas);saveData('confeccion',productosConfeccion);saveData('galeria',galeria);
-      renderCatRowLocal();renderGridLocal();renderCatRowZapas();renderGridZapas();renderGridConfeccion();renderPromos();renderGaleria();shop.home();applyBanner();renderCart();shop.linked();
+      saveData('local',productosLocal);saveData('zapas',storeShoes);saveData('confeccion',productosConfeccion);saveData('galeria',galeria);
+      renderCatRowLocal();renderGridLocal();renderCatRowZapas();renderGridZapas();renderGridConfeccion();renderPromos();renderGaleria();shop.home();applyBanner();renderCart();shop.refreshModal();shop.linked();
       document.getElementById('catalogStatus').hidden=true;
     }catch(error){
       const status=document.getElementById('catalogStatus');status.textContent='No pudimos actualizar el catálogo. Mostramos los últimos productos disponibles; confirmá precio y stock por WhatsApp.';status.hidden=false;
@@ -1152,7 +1155,8 @@ function saveData(key,data){
 }
 
 let productosLocal=loadData('local');
-let zapas=loadData('zapas');
+let storeShoes=loadData('zapas');
+let zapas=usaCatalog.combine(storeShoes);
 let galeria=loadData('galeria');
 let productosConfeccion=loadData('confeccion');
 
@@ -1299,17 +1303,21 @@ function clearSearch(w){
   inp.focus();
 }
 
-function openModal(type,idx){
+function openModal(type,idx,refresh=false){
   const p=productList(type)[idx]; if(!p||p.visible===false) return;
   document.getElementById('mTitle').textContent=p.nombre;
   document.getElementById('mPrice').innerHTML=productPriceHtml(p);
+  document.getElementById('mDelivery').innerHTML=p.section==='pedido'?usaCatalog.delivery():'';
   const description=document.getElementById('mDescription');description.textContent=p.descripcion||'';description.hidden=!p.descripcion;
-  modalCartProduct={type,id:String(p.id||p.slug||p.nombre),nombre:p.nombre};
+  modalCartProduct={type,id:String(p.id||p.slug||p.nombre),nombre:p.nombre,section:p.section};
   const cartSize=document.getElementById('cartSize');
+  const selected=refresh?cartSize.value:'';
   const sizes=type==='zapas'?shop.labels(p):(p.talles||[]).filter(t=>t&&t!=='-');
   cartSize.innerHTML=sizes.length?'<option value="">Elegí un talle</option>'+sizes.map(t=>'<option value="'+escapeHTML(t)+'">'+escapeHTML(t)+'</option>').join(''):'<option value="Sin talle">'+(type==='zapas'?'Confirmar talle por WhatsApp':'Sin talle')+'</option>';
-  cartSize.value=sizes.length===1?String(sizes[0]):(sizes.length?'':'Sin talle');
-  document.getElementById('cartAdd').disabled=p.stock!==''&&p.stock!=null&&Number(p.stock)===0;
+  cartSize.value=selected&&sizes.includes(selected)?selected:sizes.length===1?String(sizes[0]):(sizes.length?'':'Sin talle');
+  const state=usaCatalog.status(p);
+  document.getElementById('cartAdd').disabled=state==='sold_out'||state==='coming_soon';
+  document.getElementById('shoeWhatsApp').textContent=p.section==='pedido'&&(state!=='available'||!cartPrice(p))?'Consultar por WhatsApp':'Pedir por WhatsApp';
   let meta='';
   if(type==='local'){ const cat=CAT_META[p.categoria]||{label:p.categoria||''}; meta=`${cat.label}${p.marca?' · '+p.marca:''}`; }
   else if(type==='confeccion') meta='Confección'+(p.categoria?' · '+p.categoria:'');
@@ -1321,9 +1329,9 @@ function openModal(type,idx){
   const msg=encodeURIComponent(`Hola! Quería consultar por: ${p.nombre}${p.marca?' ('+p.marca+')':''}${type==='zapas'&&p.section==='pedido'?' (a pedido USA)':''}. ¿Lo tienen disponible?`);
   document.getElementById('mLocal1').href=`https://wa.me/${WA_CENTRO}?text=${msg}`;
   document.getElementById('mLocal2').href=`https://wa.me/${WA_MITRE}?text=${msg}`;
-  shop.modal(p,type);
+  shop.modal(p,type,refresh);
   document.getElementById('modalBg').classList.add('show'); document.body.style.overflow='hidden';
-  document.querySelector('#modalBg .modal-close').focus();
+  if(!refresh)document.querySelector('#modalBg .modal-close').focus();
 }
 function closeModal(){ const el=document.getElementById('modalBg');if(!el.classList.contains('show'))return;el.classList.remove('show');document.body.style.overflow='';shop.closed(); }
 function openWhatsAppChooser(message){
@@ -1358,6 +1366,12 @@ document.addEventListener('keydown',e=>{
 });
 
 let photoAdminReturnFocus=null;
+function updateUsaAdminLinks(){
+  const repository=usaCatalog.repositoryMode();
+  document.getElementById('usaAdminOpen').href=repository?'https://github.com/pedrosantiagonievas14/showtime-sport-store/edit/main/data/usa-settings.json':ADMIN_APP_URL+'?action=usa-admin';
+  document.getElementById('usaSyncLink').hidden=!repository;
+  document.getElementById('usaManualLink').hidden=!repository;
+}
 function openPhotoAdmin(){
   closeMobileMenu();
   photoAdminReturnFocus=document.activeElement;
@@ -1367,6 +1381,7 @@ function openPhotoAdmin(){
   const frame=document.getElementById('photoAdminFrame');
   frame.hidden=true;
   document.getElementById('photoAdminOpen').href=ADMIN_APP_URL;
+  updateUsaAdminLinks();
   document.getElementById('photoAdminClose').focus();
 }
 function closePhotoAdmin(){
@@ -1376,7 +1391,7 @@ function closePhotoAdmin(){
   document.body.style.overflow='';
   document.getElementById('photoAdminFrame').removeAttribute('src');
   if(photoAdminReturnFocus&&photoAdminReturnFocus.focus) photoAdminReturnFocus.focus();
-  loadFromSheets();
+  loadFromSheets();usaCatalog.refresh(true);
 }
 let logoTaps=0,logoTimer=null;
 function logoTap(){
@@ -1393,8 +1408,15 @@ try{const saved=JSON.parse(localStorage.getItem(CART_KEY)||'[]');if(Array.isArra
 function productList(type){ return type==='local'?productosLocal:(type==='confeccion'?productosConfeccion:zapas); }
 function cartPrice(p){ return productPrices(p).actual; }
 function cartProduct(item){
-  const list=productList(item.type).filter(p=>p.visible!==false);
-  return list.find(p=>String(p.id||p.slug||p.nombre)===item.id)||list.find(p=>p.nombre===item.nombre);
+  const list=productList(item.type).filter(p=>p.visible!==false&&(!item.section||item.section===p.section));
+  const id=String(item.id||'');
+  const exact=list.filter(p=>String(p.id||p.slug||p.nombre)===id||p.previousIds?.includes(id));
+  if(exact.length===1)return exact[0];
+  if(item.section||id.startsWith('usa:')||exact.length>1)return;
+  // Only historical entries without stable IDs can use a unique original name.
+  if(id&&id!==item.nombre)return;
+  const matches=list.filter(p=>p.nombre===item.nombre&&!String(p.id||'').startsWith('usa:'));
+  return matches.length===1?matches[0]:undefined;
 }
 function saveCart(){try{localStorage.setItem(CART_KEY,JSON.stringify(cart))}catch(e){}renderCart()}
 function addModalProductToCart(){
@@ -1402,7 +1424,7 @@ function addModalProductToCart(){
   const size=document.getElementById('cartSize').value;
   if(!size){showToast('Elegí un talle');document.getElementById('cartSize').focus();return}
   const p=cartProduct(modalCartProduct);
-  if(!p||p.stock!==''&&p.stock!=null&&Number(p.stock)===0){showToast('Este producto figura agotado');return}
+  if(!p||['sold_out','coming_soon'].includes(usaCatalog.status(p))){showToast('Este producto no está disponible para encargar');return}
   const key=modalCartProduct.type+'|'+modalCartProduct.id+'|'+size;
   const existing=cart.find(x=>x.key===key);
   if(existing)existing.qty=Math.min(99,existing.qty+1);
@@ -1411,6 +1433,17 @@ function addModalProductToCart(){
 }
 function changeCartQty(key,delta){const item=cart.find(x=>x.key===key);if(!item)return;item.qty+=delta;if(item.qty<1)cart=cart.filter(x=>x!==item);saveCart()}
 function removeCartItem(key){cart=cart.filter(x=>x.key!==key);saveCart()}
+function usaCartLine(item,p){
+  return p?.section==='pedido'||item.section==='pedido'||String(item.id).startsWith('usa:');
+}
+function cartLinePrice(item,p){
+  if(!p)return 0;
+  if(usaCartLine(item,p)){
+    const state=usaCatalog.status(p),sizes=usaCatalog.sizes(p);
+    if(state==='sold_out'||state==='coming_soon'||(sizes.length&&item.size!=='Sin talle'&&!sizes.includes(item.size)))return 0;
+  }
+  return cartPrice(p);
+}
 function renderCart(){
   const count=cart.reduce((sum,x)=>sum+x.qty,0);
   document.getElementById('cartCount').textContent=count;
@@ -1419,9 +1452,9 @@ function renderCart(){
   if(!count){target.innerHTML='<div class="cart-empty">Tu carrito está vacío. Elegí productos en Local, Zapatillas, Confección o Promos.</div>';document.getElementById('cartTotal').textContent='$0';return}
   let total=0,unknown=false;
   target.innerHTML=cart.map((item,i)=>{
-    const p=cartProduct(item),price=p?cartPrice(p):0;
+    const p=cartProduct(item),usa=usaCartLine(item,p),price=cartLinePrice(item,p);
     if(price)total+=price*item.qty;else unknown=true;
-    return '<div class="cart-item"><strong>'+escapeHTML(item.nombre)+'</strong><small>Talle: '+escapeHTML(item.size)+(p&&p.section==='pedido'?' · A pedido USA':'')+'</small><small>'+(price?fmtPrecio(price*item.qty):'Precio a confirmar')+'</small><div class="cart-item-controls"><button onclick="changeCartQty(cart['+i+'].key,-1)" aria-label="Quitar una unidad">−</button><span>'+item.qty+'</span><button onclick="changeCartQty(cart['+i+'].key,1)" aria-label="Agregar una unidad">+</button><button class="cart-remove" onclick="removeCartItem(cart['+i+'].key)">Quitar</button></div></div>';
+    return '<div class="cart-item"><strong>'+escapeHTML(item.nombre)+'</strong><small>Talle: '+escapeHTML(item.size)+(usa?' · A pedido USA':'')+'</small>'+(usa&&p?.sku?'<small>'+escapeHTML([p.color,p.sku].filter(Boolean).join(' · '))+'</small>':'')+'<small>'+(price?fmtPrecio(price*item.qty):'Consultar precio')+'</small>'+(usa&&p&&usaCatalog.status(p)==='sold_out'?'<small>Agotado en USA</small>':'')+(usa?usaCatalog.delivery():'')+'<div class="cart-item-controls"><button onclick="changeCartQty(cart['+i+'].key,-1)" aria-label="Quitar una unidad">−</button><span>'+item.qty+'</span><button onclick="changeCartQty(cart['+i+'].key,1)" aria-label="Agregar una unidad">+</button><button class="cart-remove" onclick="removeCartItem(cart['+i+'].key)">Quitar</button></div></div>';
   }).join('');
   document.getElementById('cartTotal').textContent=(total?fmtPrecio(total):'$0')+(unknown?' + precios a confirmar':'');
 }
@@ -1430,11 +1463,11 @@ function closeCart(){document.getElementById('cartBackdrop').classList.remove('s
 function sendCartToWhatsApp(){
   if(!cart.length)return;
   const lines=cart.map((item,i)=>{
-    const p=cartProduct(item),price=p?cartPrice(p):0;
-    return (i+1)+'. '+item.nombre+' · Talle '+item.size+' · Cantidad '+item.qty+(price?' · '+fmtPrecio(price*item.qty):' · Precio a confirmar')+(p&&p.section==='pedido'?' · A pedido USA':'');
+    const p=cartProduct(item),usa=usaCartLine(item,p),price=cartLinePrice(item,p);
+    return (i+1)+'. '+item.nombre+' · Talle '+item.size+' · Cantidad '+item.qty+(price?' · '+fmtPrecio(price*item.qty):' · Precio a confirmar')+(usa?' · A pedido USA'+(p?.sku?' · '+p.sku:'')+(p?.color?' · '+p.color:'')+' · Llegada estimada si confirmo hoy: '+usaCatalog.arrival().label:'');
   });
-  const total=cart.reduce((sum,item)=>{const p=cartProduct(item);return sum+(p?cartPrice(p)*item.qty:0)},0);
-  const unknown=cart.some(item=>{const p=cartProduct(item);return !p||!cartPrice(p)});
+  const total=cart.reduce((sum,item)=>{const p=cartProduct(item);return sum+cartLinePrice(item,p)*item.qty},0);
+  const unknown=cart.some(item=>{const p=cartProduct(item);return !cartLinePrice(item,p)});
   const message='Hola, quisiera consultar disponibilidad para retirar en el local:\n\n'+lines.join('\n')+'\n\nTotal estimado: '+(total?fmtPrecio(total):'$0')+(unknown?' + precios a confirmar':'')+'\n\nQuedo a la espera de la confirmación de stock y precio final antes de pagar. Gracias.';
   closeCart();openWhatsAppChooser(message);
 }
@@ -1481,7 +1514,7 @@ renderCart();
 renderCatRowLocal(); renderGridLocal();
 renderCatRowZapas(); renderGridZapas();
 renderGridConfeccion(); renderPromos(); renderGaleria(); shop.home(); applyBanner(); initHomeCarousel(); initViewFromURL(); shop.linked();
-loadFromSheets();
+loadFromSheets();usaCatalog.start();
 setInterval(()=>{if(!document.hidden&&!document.getElementById('photoAdmin').classList.contains('show')) loadFromSheets();},60000);
 
 </script>
