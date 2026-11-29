@@ -25,3 +25,24 @@ class SyncTests(unittest.TestCase):
         self.assertIsNone(nike.prices(row,{},end)[2])
         self.assertIsNone(nike.prices({**row,'featuredAttributes':['PROMOS_EXCLUDED']},{},start)[2])
         self.assertIsNone(nike.prices(row,{'prices':{'currency':'USD','currentPrice':80}},start)[1])
+
+    def test_html_and_pagination_can_be_different_versions(self):
+        import json
+        stem='/discover/product_wall/v1/marketplace/US/language/en/shop?anchor='
+        def group(sku):
+            return {'products':[{'productCode':sku}]}
+        def meta(total,nxt,prev):
+            return {'totalResources':total,'totalPages':2,'next':nxt,'prev':prev}
+        first={'initialState':{'localization':{'country':'US','currency':'USD'},'Wall':{
+            'productGroupings':[group('HTML-001')],'pageData':meta(3,stem+'1','')}}}
+        html='<script id="__NEXT_DATA__">'+json.dumps({'props':{'pageProps':first}})+'</script>'
+        def fetch(url):
+            if url==nike.WALL: return html,'2026-11-29T10:00:00Z'
+            second=url.endswith('1')
+            info=meta(2,'' if second else stem+'1',stem+'0' if second else '')
+            body={'marketplace':'US','language':'en','pages':info,'productGroupings':[group('SKU-00'+('2' if second else '1'))]}
+            return json.dumps(body),'2026-11-29T10:00:00Z'
+        rows,pages,issues=nike.listing(fetch)
+        self.assertEqual(set(rows),{'SKU-001','SKU-002'})
+        self.assertEqual(pages,2)
+        self.assertEqual(issues,[])

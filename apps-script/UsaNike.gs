@@ -22,6 +22,7 @@ function usaNikeRead_(response, html) {
 }
 function usaNikeListing_() {
   let url=USA_WALL_, total=null, count=0, declaredPages=0;
+  let switched=false;
   const seen=new Set(), rows=new Map();
   do {
     if (seen.has(url)) throw new Error('Nike repitió una página.');
@@ -32,6 +33,18 @@ function usaNikeListing_() {
     if (String(market).toUpperCase()!=='US' || (first?data.initialState.localization.currency!=='USD':data.language!=='en')) throw new Error('Mercado Nike distinto de USA.');
     const wall=first?data.initialState.Wall:data;
     const info=first?wall.pageData:wall.pages;
+    if (first && info.next && !switched) {
+      switched=true;
+      const api='https://api.nike.com';
+      const next=info.next.replace(/^https:\/\/api\.nike\.com/,'');
+      if (/^\/discover\/product_wall\/v1\/marketplace\/US\/language\/en\//.test(next)) {
+        const second=usaNikeRead_(UrlFetchApp.fetch(api+next,usaNikeRequest_(api+next)),false);
+        const prev=String(second.data.pages.prev||'').replace(/^https:\/\/api\.nike\.com/,'');
+        if (/^\/discover\/product_wall\/v1\/marketplace\/US\/language\/en\//.test(prev)) {
+          url=api+prev;seen.clear();continue;
+        }
+      }
+    }
     if (total===null) total=info.totalResources;
     if (!total || total!==info.totalResources) throw new Error('El catálogo cambió durante la revisión.');
     declaredPages=info.totalPages;

@@ -1164,7 +1164,7 @@ function setView(v){
   document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
   const t=document.getElementById('view-'+v); if(t)t.classList.add('active');
   document.querySelectorAll('.nav-link').forEach(n=>n.classList.toggle('active',n.dataset.view===v));
-  try{ if(history.replaceState) history.replaceState(null,'','?vista='+v); }catch(e){}
+  try{ if(history.replaceState) history.replaceState(null,'','?vista='+v+(v==='zapas'?'&seccion='+shop.section():'')); }catch(e){}
   closeMobileMenu();
   shop.meta(v);
   if(v==='etnia') renderGridEtnia();

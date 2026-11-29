@@ -38,7 +38,7 @@ const usaCatalog = (() => {
    (canonical.previousIds||=[]).push(String(p.id||p.slug||p.nombre));
    return false;
   });
-  return [...base,...bySku.values()];
+  return [...base.filter(p=>p.section!=='pedido'),...bySku.values(),...base.filter(p=>p.section==='pedido')];
  }
  function quote(p){return canQuote&&p.usa?UsaCore.quote(p.usa,settings).ars:null;}
  function status(p){
@@ -352,5 +352,5 @@ const shop = (() => {
    images(root);
   });
  }
- return {boot,grid,filters,browse,labels,split,fresh,modal,refreshModal,closed,linked,home,meta};
+ return {boot,grid,filters,browse,section:()=>mode,labels,split,fresh,modal,refreshModal,closed,linked,home,meta};
 })();

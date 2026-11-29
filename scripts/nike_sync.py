@@ -84,45 +84,55 @@ def next_url(value):
 
 
 def listing(fetch=get):
-    rows = {}
-    visited = set()
-    count = 0
-    expected = None
+    # The HTML wall and its JSON continuation can be served by different CDN
+    # caches. Follow the continuation's own previous link to get page one
+    # from the same result set as its following pages.
+    html, stamp = fetch(WALL)
+    state = page_props(html)['initialState']
+    if state['localization']['country'].upper() != 'US' or state['localization']['currency'] != 'USD':
+        raise ValueError('La página inicial no corresponde a Estados Unidos.')
+    wall = state['Wall']
+    first_next = next_url(wall['pageData']['next'])
+    rows, visited, totals, problems = {}, set(), set(), []
     url = WALL
+    if first_next:
+        try:
+            second, _ = fetch(first_next)
+            prev = next_url(json.loads(second)['pages']['prev'])
+            if prev:
+                url = prev
+        except (KeyError, OSError, TypeError, ValueError):
+            pass  # Keep verifiable HTML rows even when pagination is broken.
+    count, info = 0, wall['pageData']
     while url:
         if url in visited:
-            raise ValueError('Nike repitió una página.')
-        visited.add(url)
-        body, stamp = fetch(url)
-        if url == WALL:
-            state = page_props(body)['initialState']
-            if state['localization']['country'].upper() != 'US' or state['localization']['currency'] != 'USD':
-                raise ValueError('La página inicial no corresponde a Estados Unidos.')
-            page = state['Wall']
-            info = page['pageData']
-        else:
-            page = json.loads(body)
-            if page['marketplace'] != 'US' or page['language'] != 'en':
-                raise ValueError('Nike devolvió otro mercado.')
-            info = page['pages']
-        total = info['totalResources']
-        if expected is None:
-            expected = total
-        if not total or expected != total or not info.get('totalPages'):
-            raise ValueError('Cambió el total durante la lectura de Nike.')
-        groups = [g['products'] for g in page['productGroupings'] if g.get('products')]
-        if not groups:
-            raise ValueError('La página no devolvió grupos de productos.')
-        count += len(groups)
-        for group in groups:
-            for row in group:
-                sku = row['productCode']
-                if sku not in rows:
-                    rows[sku] = (row, stamp)
-        url = next_url(info['next'])
-    if count != expected or len(visited) != info['totalPages']:
-        raise ValueError('No se recibieron todas las páginas declaradas por Nike.')
-    return rows, len(visited)
+            problems.append('Nike repitió una página.')
+            break
+        try:
+            if url == WALL:
+                page, info = wall, wall['pageData']
+            else:
+                body, stamp = fetch(url)
+                page = json.loads(body)
+                if page['marketplace'] != 'US' or page['language'] != 'en':
+                    raise ValueError('Nike devolvió otro mercado.')
+                info = page['pages']
+            groups = [g['products'] for g in page['productGroupings'] if g.get('products')]
+            if not groups or not info['totalResources']:
+                raise ValueError('Página vacía o sin total verificable.')
+            totals.add(info['totalResources'])
+            for products in groups:
+                for row in products:
+                    rows.setdefault(row['productCode'], (row, stamp))
+            visited.add(url)
+            count += len(groups)
+            url = next_url(info['next'])
+        except (KeyError, OSError, TypeError, ValueError) as exc:
+            problems.append(str(exc))
+            break
+    if len(totals) != 1 or count not in totals or len(visited) != info.get('totalPages'):
+        problems.append(f'Paginación parcial: {count} grupos, totales declarados {sorted(totals)}.')
+    return rows, len(visited), problems
 
 
 def detail_group(url, fetch=get):
@@ -233,7 +243,8 @@ def refresh(previous, fetch=get):
     issues = []
     pages, seen = 0, 0
     try:
-        wall, pages = listing(fetch)
+        wall, pages, page_issues = listing(fetch)
+        issues.extend(page_issues)
         seen = len(wall)
         groups = {}
         for row, _ in wall.values():
