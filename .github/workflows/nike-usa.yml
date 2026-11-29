@@ -1,6 +1,11 @@
 name: Nike USA
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/nike_sync.py
+      - .github/workflows/nike-usa.yml
   schedule:
     - cron: '17 8 * * *'
 permissions:
