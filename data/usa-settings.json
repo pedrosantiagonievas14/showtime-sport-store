@@ -1,6 +1,3 @@
 {
-  "source": "repository",
-  "dollar": 1750,
-  "days": 30,
-  "version": 1
+  "source": "apps-script"
 }
